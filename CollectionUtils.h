@@ -26,7 +26,7 @@ namespace CollectionUtils{
 
     T* findByID(std::vector<T>& items, int id){
         for(std::size_t i = 0; i<items.size(); i++){
-            if(items[i].getID == id){
+            if(items[i].getID() == id){
                 return &items[i];
             }
         }
