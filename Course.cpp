@@ -101,7 +101,7 @@ namespace {
         return *this;
     }
 
-    Course& Course::operator=(const Course&& other) noexcept{
+    Course& Course::operator=(Course&& other) noexcept{
         Course temp(std::move(other));
         swap(temp);
         return *this;
