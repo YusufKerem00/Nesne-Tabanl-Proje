@@ -311,7 +311,104 @@ namespace {
     void Course::finalizeGrades(){
         requireStatus(CourseStatus::Grading, "Notlari kesinlestirme");
 
-        if(policy == nullptr)
+        if(policy == nullptr){
+            throw std::logic_error("Notlandirma politikasi tanimli degil."); 
+        }
+        
+        std::vector<Enrollment> updated = enrollments;
+            
+        for (Enrollment& e : updated) {
+            double average = e.calculateAverage(assassments);
+            bool passed = e.passedAll(assessments);
+            e.setLetterGrade(policy->letterFor(average, passed));
+
+    }
+
+    enrollments.swap(updated);
+    status = CourseStatus::Finalized;
+
+
+    }
+
+    void Course::printGradeList() const{
+        int nameWidth = 20;
+
+        for(const Enrollment& e : enrollments)
+            nameWidth = columnWidth(e.getStudent()->getName(), nameWidth);
+
+            std::cout << std::left << std::setw(10) << "No";
+
+            std::cout< courseID << " " << name << " (" << courseStatustoString(status) << ")\n";
+
+            std::cout<<std::left<<std::setw(10)<<"No" << std::setw(nameWidth)<<"Ad Soyad";
+
+            for(Assassment* a : assassments)
+                std::cout << std::setw(columnWidth(a->getName(), 10)) << a->getName();
+            std::cout<< std::setw(10) << "Ortalama" << std::setw(6)<<"Harf"<<"\n";
+
+            if(enrollments.empty())
+            std::cout<<"(Kayitli ogrenci yok)\n";
+
+            for (const Enrollment& e : enrollments){
+                const std::vector<double>& scores = e.getScores();
+
+                std::cout<< std::setw(10)<<e.getstudentID()<<std::setw(nameWidth)<<e.getStudent()->getName();
+
+                for(std::size_t i = 0;i<assassments.size(); i++){
+                    std::string cell = "-";
+                    if(status != CourseStatus::Open && i < scores.size())
+                        cell = formatTwoDecimals(scores[i]);
+                    
+                    std::cout<<std::setw(columnWidth(assassments[i]->getName(), 10)) << cell;
+                }
+
+
+                std::string average = "-";
+                std::string letter = "-";
+
+                if(status == CourseStatus::Finalized){
+                    average = formatTwoDecimals(e.getAverage());
+                    letter = e.getLetterGrade();
+                }
+                std::cout<<std::setw(10)<<average<<std::setw(6)<<letter<<"\n";
+
+
+            }
+
+        std::cout << std::right;
+
+    }
+
+    void Course::printProperties() const {
+        std::string policyName = "(yok)";
+
+        if(policy != nullptr)
+            policyName = policy->getName();
+
+        std::cout<< "Ders Kodu: " << courseID<<std::endl;
+                 << "Ders Adi: "<<name <<std::endl;
+                 << "Kredi: "<< credits <<std::endl;
+                 << "Kayitli/Kont.: "<<enrollments.size()<<std::endl;
+                 << "Ogretim Uyesi: " << instructor->getTitle()<<std::endl;
+                 << instructor->getName() << std::endl;
+                 << "Durum: " << courseStatustoString(status)<<std::endl;
+                 << "Politika: " << policyName<<std::endl;
+                 << "Degerlendirmeler: "<<std::endl;
+
+
+        if(assassments.empty())
+        std::cout<< " (Degerlendirme Yok)"<<std::endl;
+
+
+        for(std::size_t i = 0; i<assassments.size(); ++i){
+            std::cout << " " << (i+1)<<". "<<assassments[i]->getName()
+                      << " ["<< assassments[i]->getType() << "] - Agirlik: %"
+                      << formatTwoDecimals(assassments[i]->getWeight()) << std::endl;
+
+        }
+
+        std::cout << " Toplam Agirlik: %" << formatTwoDecimals(getTotalWeight()) <<std::endl;        
+
     }
 
 
