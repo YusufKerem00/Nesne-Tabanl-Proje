@@ -30,7 +30,7 @@ Student* Enrollment::getStudent() const{
 }
 
 int Enrollment::getStudentID() const{
-    return student->getId();
+    return student->getID();
 }
 
 void Enrollment::resetScores(std::size_t count){
@@ -52,19 +52,19 @@ double Enrollment::scoreAt(std::size_t index) const{
     return(index < scores.size()) ? scores[index] : 0.0;
 }
 
-double Enrollment::calculateAverage(const std::vector<Assassment*>& assassments){
+double Enrollment::calculateAverage(const std::vector<Assessment*>& assessments){
     double total = 0.0;
 
-    for(std::size_t i = 0;i<assassments.size(); ++i){
-        if(assassments[i] == nullptr){
+    for(std::size_t i = 0;i<assessments.size(); ++i){
+        if(assessments[i] == nullptr){
             throw std::invalid_argument("Degerlendirme bos (nullptr) olamaz.");
 
         }
-        total += assassments[i]->contribution(scoreAt(i));
+        total += assessments[i]->contribution(scoreAt(i));
     }
 
     if(total>100.0){
-        total = 100.0
+        total = 100.0;
     }
 
     average = CollectionUtils::roundToTwoDecimals(total);
@@ -72,24 +72,32 @@ double Enrollment::calculateAverage(const std::vector<Assassment*>& assassments)
 }
 
 bool Enrollment::passedAll(const std::vector<Assessment*>& assessments) const{
-    for(std::size_t i = 0;i<assassments.size(); ++i){
-        if(assassments[i] == nullptr){
+    for(std::size_t i = 0;i<assessments.size(); ++i){
+        if(assessments[i] == nullptr){
             throw std::invalid_argument("Degerlendirme bos (nullptr) olamaz.");
 
         }
-        if(!assassments[i]->isPassing(scoreAt(i))){
+        if(!assessments[i]->isPassing(scoreAt(i))){
             return false;
         }
     }
     return true;
 }
 
-void Enrollment::getAverage() const{
+double Enrollment::getAverage() const{
     return average;
 }
 
 const std::string& Enrollment::getLetterGrade() const{
     return letterGrade;
 }
+
+void Enrollment::setLetterGrade(const std::string &g){  
+
+    letterGrade = g;
+
+}
+
+
 
 

@@ -21,7 +21,7 @@
 #include <vector>
 
 
-class Assassment;
+class Assessment;
 class GradingPolicy;
 class Student;
 class Instructor;
@@ -31,14 +31,19 @@ class Course{
 
     private:
 
+    void requireStatus(CourseStatus expected, const std::string& action) const;
+
+    Enrollment* findEnrollmentMutable(int studentID);
+
+
     int courseID;
     std::string name;
     int credits;
     int capacity;
     CourseStatus status;
     Instructor* instructor;
-    std::vector<Assassment*> assassments;
-    std::vector<Enrollment*> enrollments;
+    std::vector<Assessment*> assessments;
+    std::vector<Enrollment> enrollments;
     GradingPolicy* policy;
 
 
@@ -62,7 +67,10 @@ class Course{
     int getCapacity() const;
     CourseStatus getStatus() const;
     Instructor* getInstructor() const;
-    const std::vector<Assassment*>& getAssassments() const;
+    const std::vector<Assessment*>& getAssessments() const;
+    const std::vector<Enrollment>& getEnrollments() const;
+    
+    const GradingPolicy* getPolicy() const;
 
     double getTotalWeight() const;
 
@@ -73,7 +81,7 @@ class Course{
 
     void checkEnrollable(const Student* s) const;
 
-    void addAssessment(Assassment* a);
+    void addAssessment(Assessment* a);
 
     void setPolicy(GradingPolicy* p);
 
@@ -87,9 +95,9 @@ class Course{
 
     void finalizeGrades();
     
-    void printGradeList();
+    void printGradeList() const;
 
-    void printProperties();
+    void printProperties() const;
 
     
 

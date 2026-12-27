@@ -17,7 +17,7 @@
 
 
 class Student;
-class Assassment;
+class Assessment;
 
 
 class Enrollment{
@@ -45,9 +45,9 @@ class Enrollment{
 
     const std::vector<double>& getScores() const;
 
-    double calculateAverage(const std::vector<Assassment*>& assassments);
+    double calculateAverage(const std::vector<Assessment*>& assessments);
 
-    bool passedAll(const std::vector<Assassment*>& assassments) const;
+    bool passedAll(const std::vector<Assessment*>& assessments) const;
 
     void setLetterGrade(const std::string& g);
 

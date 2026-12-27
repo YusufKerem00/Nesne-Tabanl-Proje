@@ -40,7 +40,7 @@ namespace {
     int columnWidth(const std::string& text, int minimum){
         return std::max(minimum,static_cast<int>(text.size()) + 2);
     }
-
+}
     Course::Course(int courseID,const std::string& name, int credits,int capacity,
                    Instructor* instructor) 
     : courseID(courseID),name(name),credits(credits),capacity(capacity),
@@ -60,7 +60,7 @@ namespace {
     }
 
     Course::~Course(){
-        CollectionUtils::deleteAll(assassments);
+        CollectionUtils::deleteAll(assessments);
         delete policy;
     }
 
@@ -69,15 +69,15 @@ namespace {
     capacity(other.capacity), status(other.status), instructor(other.instructor),
     enrollments(other.enrollments),policy(nullptr){
         try {
-            assessments.reserve(other.assassments.size());
-            for (Assassment* a : other.assassments)
-            assassments.push_back(a->clone());
+            assessments.reserve(other.assessments.size());
+            for (Assessment* a : other.assessments)
+            assessments.push_back(a->clone());
 
             if(other.policy != nullptr)
             policy = other.policy->clone();
         }
         catch(...){
-            CollectionUtils::deleteAll(assassments);
+            CollectionUtils::deleteAll(assessments);
             delete policy;
             throw;
         }
@@ -87,10 +87,10 @@ namespace {
         : courseID(other.courseID), name(std::move(other.name)),
           credits(other.credits), capacity(other.capacity), status(other.status),
           instructor(other.instructor),
-          assassments(std::move(other.assassments)),
+          assessments(std::move(other.assessments)),
           enrollments(std::move(other.enrollments)), policy(other.policy){
             
-            other.assassments.clear();
+            other.assessments.clear();
             other.policy = nullptr;
         }
 
@@ -101,7 +101,7 @@ namespace {
         return *this;
     }
 
-    Course& Course::operator=(const Course& other) noexcept{
+    Course& Course::operator=(const Course&& other) noexcept{
         Course temp(std::move(other));
         swap(temp);
         return *this;
@@ -142,8 +142,8 @@ namespace {
     }
 
 
-    const std::vector<Assessment*>& Course::getAssassments() const{
-        return assassments;
+    const std::vector<Assessment*>& Course::getAssessments() const{
+        return assessments;
     }
 
     const std::vector<Enrollment>& Course::getEnrollments() const{
@@ -157,10 +157,11 @@ namespace {
     double Course::getTotalWeight() const{
         double total = 0.0;
 
-        for(Assassment* a : assassments){
+        for(Assessment* a : assessments){
             total += a->getWeight();
-            return total;
+            
         }
+        return total;
     }
 
     bool Course::isEnrolled(int studentID) const{
@@ -187,7 +188,7 @@ namespace {
 
     void Course::requireStatus(CourseStatus expected, const std::string& action) const{
         if(status != expected){
-            throw std::logic_error(action + "icin ders durumu '" +
+            throw std::logic_error(action + " icin ders durumu '" +
                                    courseStatustoString(expected) +
                                    "' olmalidir (mevcut: " +
                                    courseStatustoString(status) + ").");
@@ -207,13 +208,13 @@ namespace {
             throw std::runtime_error("Ders kontenjani dolu.");
     }
 
-    void Course::addAssessment(Assassment* a){
+    void Course::addAssessment(Assessment* a){
         if(a == nullptr)
             throw std::invalid_argument("Degerlendirme bos (nullptr) olamaz.");
         if (CollectionUtils::containsPtr(assessments, a))
             throw std::invalid_argument("Bu degerlendirme nesnesi zaten eklenmis.");
 
-        std::unique_ptr<Assassment> guard(a);
+        std::unique_ptr<Assessment> guard(a);
 
         requireStatus(CourseStatus::Open, "Degerlendirme ekleme");
 
@@ -221,12 +222,12 @@ namespace {
             throw std::logic_error("Agirlik toplami 100'u gecemez.");
 
 
-        for(Assesment* existing : assassments){
+        for(Assessment* existing : assessments){
             if(existing->getName() == a->getName())
                 throw std::invalid_argument("Ayni isimde bir degerlendirme zaten var: " +
-                a->getname());
+                a->getName());
         }
-        assassments.push_back(a);
+        assessments.push_back(a);
         guard.release();
 
     }
@@ -285,7 +286,7 @@ namespace {
         std::vector<Enrollment> updated = enrollments;
         for(Enrollment& e : updated)
         
-        e.resetScores(assassments.size());
+        e.resetScores(assessments.size());
 
         enrollments.swap(updated);
         status = CourseStatus::Grading;
@@ -295,10 +296,10 @@ namespace {
     void Course::enterScore(int studentID, std::size_t index, double score){
         requireStatus(CourseStatus::Grading, "Not girisi");
 
-        if(index >= assassments.size())
+        if(index >= assessments.size())
             throw std::out_of_range("Gecersiz degerlendirme sirasi.");
          
-        assassments[index]->validateScore(score);
+        assessments[index]->validateScore(score);
 
         Enrollment* e = findEnrollmentMutable(studentID);
 
@@ -318,7 +319,7 @@ namespace {
         std::vector<Enrollment> updated = enrollments;
             
         for (Enrollment& e : updated) {
-            double average = e.calculateAverage(assassments);
+            double average = e.calculateAverage(assessments);
             bool passed = e.passedAll(assessments);
             e.setLetterGrade(policy->letterFor(average, passed));
 
@@ -336,13 +337,12 @@ namespace {
         for(const Enrollment& e : enrollments)
             nameWidth = columnWidth(e.getStudent()->getName(), nameWidth);
 
-            std::cout << std::left << std::setw(10) << "No";
-
-            std::cout< courseID << " " << name << " (" << courseStatustoString(status) << ")\n";
+              
+            std::cout<< courseID << " " << name << " (" << courseStatustoString(status) << ")\n";
 
             std::cout<<std::left<<std::setw(10)<<"No" << std::setw(nameWidth)<<"Ad Soyad";
 
-            for(Assassment* a : assassments)
+            for(Assessment* a : assessments)
                 std::cout << std::setw(columnWidth(a->getName(), 10)) << a->getName();
             std::cout<< std::setw(10) << "Ortalama" << std::setw(6)<<"Harf"<<"\n";
 
@@ -352,14 +352,14 @@ namespace {
             for (const Enrollment& e : enrollments){
                 const std::vector<double>& scores = e.getScores();
 
-                std::cout<< std::setw(10)<<e.getstudentID()<<std::setw(nameWidth)<<e.getStudent()->getName();
+                std::cout<< std::setw(10)<<e.getStudentID()<<std::setw(nameWidth)<<e.getStudent()->getName();
 
-                for(std::size_t i = 0;i<assassments.size(); i++){
+                for(std::size_t i = 0;i<assessments.size(); i++){
                     std::string cell = "-";
                     if(status != CourseStatus::Open && i < scores.size())
                         cell = formatTwoDecimals(scores[i]);
                     
-                    std::cout<<std::setw(columnWidth(assassments[i]->getName(), 10)) << cell;
+                    std::cout<<std::setw(columnWidth(assessments[i]->getName(), 10)) << cell;
                 }
 
 
@@ -385,25 +385,25 @@ namespace {
         if(policy != nullptr)
             policyName = policy->getName();
 
-        std::cout<< "Ders Kodu: " << courseID<<std::endl;
-                 << "Ders Adi: "<<name <<std::endl;
-                 << "Kredi: "<< credits <<std::endl;
-                 << "Kayitli/Kont.: "<<enrollments.size()<<std::endl;
-                 << "Ogretim Uyesi: " << instructor->getTitle()<<std::endl;
-                 << instructor->getName() << std::endl;
-                 << "Durum: " << courseStatustoString(status)<<std::endl;
-                 << "Politika: " << policyName<<std::endl;
+        std::cout<< "Ders Kodu: " << courseID<<std::endl
+                 << "Ders Adi: "<<name <<std::endl
+                 << "Kredi: "<< credits <<std::endl
+                 << "Kayitli/Kont.: "<<enrollments.size()<<std::endl
+                 << "Ogretim Uyesi: " << instructor->getTitle()<<std::endl
+                 << instructor->getName() << std::endl
+                 << "Durum: " << courseStatustoString(status)<<std::endl
+                 << "Politika: " << policyName<<std::endl
                  << "Degerlendirmeler: "<<std::endl;
 
 
-        if(assassments.empty())
+        if(assessments.empty())
         std::cout<< " (Degerlendirme Yok)"<<std::endl;
 
 
-        for(std::size_t i = 0; i<assassments.size(); ++i){
-            std::cout << " " << (i+1)<<". "<<assassments[i]->getName()
-                      << " ["<< assassments[i]->getType() << "] - Agirlik: %"
-                      << formatTwoDecimals(assassments[i]->getWeight()) << std::endl;
+        for(std::size_t i = 0; i<assessments.size(); ++i){
+            std::cout << " " << (i+1)<<". "<<assessments[i]->getName()
+                      << " ["<< assessments[i]->getType() << "] - Agirlik: %"
+                      << formatTwoDecimals(assessments[i]->getWeight()) << std::endl;
 
         }
 
@@ -429,4 +429,3 @@ namespace {
 
 
 
-}
