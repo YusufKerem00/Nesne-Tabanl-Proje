@@ -334,10 +334,10 @@ namespace {
     void Course::printGradeList() const{
         int nameWidth = 20;
 
-        for(const Enrollment& e : enrollments)
+        for(const Enrollment& e : enrollments){
             nameWidth = columnWidth(e.getStudent()->getName(), nameWidth);
 
-              
+        }
             std::cout<< courseID << " " << name << " (" << courseStatustoString(status) << ")\n";
 
             std::cout<<std::left<<std::setw(10)<<"No" << std::setw(nameWidth)<<"Ad Soyad";
