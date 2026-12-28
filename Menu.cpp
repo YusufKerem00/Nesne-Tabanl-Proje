@@ -1,6 +1,6 @@
 // Dosya: Menu.cpp
 // Yazar: Emirhan Erginalp
-// Tarih: 26.12.2026
+// Tarih: 28.12.2026
 // Aciklama: Soyut Menu sinifinin ortak calistirma dongusu ve guvenli girdi okuma fonksiyonlari.
 
 #include "Menu.h"

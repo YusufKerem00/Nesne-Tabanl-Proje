@@ -1,6 +1,6 @@
 // Dosya: MainMenu.cpp
 // Yazar: Emirhan Erginalp
-// Tarih: 26.12.2026
+// Tarih: 28.12.2026
 // Aciklama: Ana Menu ekraninin seceneklerini ve kullanici giris akisini yoneten sinif gerceklemesi.
 
 #include "MainMenu.h"

@@ -8,6 +8,8 @@
 #include "Student.h"
 #include "Instructor.h"
 #include "Course.h"
+#include "Assessment.h"
+#include <iomanip>
 #include <iostream>
 #include <stdexcept>
 
@@ -69,7 +71,7 @@ void Department::enroll(Student* s,int courseID) {
 
     Course* c = findCourse(courseID);
 
-    if (c->hasStudent(s->getID())) throw runtime_error("Bu derse zaten kayitlisiniz!");
+    if (c->isEnrolled(s->getID())) throw runtime_error("Bu derse zaten kayitlisiniz!");
 
     int currentCredits = totalCredits(s->getID());
     if(currentCredits + c->getCredits() > s->getMaxCredits()) throw runtime_error("Kredi limiti asildi!");
@@ -80,7 +82,7 @@ void Department::enroll(Student* s,int courseID) {
 int Department::totalCredits(int studentID) const{
     int total = 0;
     for(size_t i = 0;i < courses.size();i++){
-        if(courses[i]->hasStudent(studentID)) total += courses[i]->getCredits();
+        if(courses[i]->isEnrolled(studentID)) total += courses[i]->getCredits();
     }
     return total;
 }
@@ -105,10 +107,27 @@ void Department::showStudentCourses(Student* s) const{
     if(s == nullptr) throw runtime_error("Gecersiz ogrenci");
 
     bool found = false;
-    for(size_t i = 0; i < courses.size();i++){
-        if(courses[i]->hasStudent(s->getID())){
-            courses[i]->printStudentStatus(s->getID());
+    for (size_t i = 0; i < courses.size(); i++) {
+        Course* c = courses[i];
+        if (c->isEnrolled(s->getID())) {
             found = true;
+            const Enrollment* e = c->findEnrollment(s->getID());
+            const vector<Assessment*>& assessments = c->getAssessments();
+            const vector<double>& scores = e->getScores();
+
+            cout << "\n" << c->getID() << " " << c->getName() << " | Kredi: " << c->getCredits() << " | Durum: " << courseStatustoString(c->getStatus()) << endl;
+
+            cout << fixed << setprecision(2);
+            if (c->getStatus() != CourseStatus::Open) {
+                for (size_t j = 0; j < assessments.size(); j++) {
+                    double sc = (j < scores.size()) ? scores[j] : 0.0;
+                    cout << "  " << assessments[j]->getName() << ": " << sc << endl;
+                }
+            }
+            if (c->getStatus() == CourseStatus::Finalized) {
+                cout << "  Ortalama: " << e->getAverage()
+                     << " | Harf Notu: " << e->getLetterGrade() << endl;
+            }
         }
     }
     

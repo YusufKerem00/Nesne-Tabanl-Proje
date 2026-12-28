@@ -1,6 +1,6 @@
 // Dosya: InstructorMenu.cpp
 // Yazar: Emirhan Erginalp
-// Tarih: 26.12.2026
+// Tarih: 28.12.2026
 // Aciklama: Ogretim elemani menusu seceneklerinin ve ders/not yonetimi islemlerinin gerceklemesi.
 
 #include "InstructorMenu.h"
@@ -68,13 +68,7 @@ void InstructorMenu::handleChoice(int choice, bool& running) {
                 a = new Project(name, weight, bonusLimit);
             }
 
-            try {
-                c->addAssessment(a);
-            }
-            catch (...) {
-                delete a;
-                throw;
-            }
+            c->addAssessment(a);
 
             cout << "Degerlendirme basariyla eklendi." << endl;
             break;
@@ -97,13 +91,7 @@ void InstructorMenu::handleChoice(int choice, bool& running) {
                 break;
             }
 
-            try {
-                c->setPolicy(p);
-            }
-            catch (...) {
-                delete p;
-                throw;
-            }
+            c->setPolicy(p);
 
             cout << "Notlandirma politikasi guncellendi." << endl;
             break;
